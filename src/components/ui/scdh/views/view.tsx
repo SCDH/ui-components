@@ -42,8 +42,8 @@ export interface ViewProps extends Omit<
   /** Additional buttons on the right of the header. */
   actions?: React.ReactNode
   /**
-   * Look of a pinned view (e.g. "Metadaten"): the title is indented and the content sits on a grey
-   * background over the full height.
+   * Look of a pinned view (e.g. "Metadaten"): the content sits on a grey background over the full
+   * height.
    */
   pinned?: boolean
   /** Shows a close button in the header. */
@@ -131,7 +131,7 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
         <div className="shrink-0">
           <header className="box-content flex min-h-9 items-center gap-3 border-b border-ulb-grey-200 pb-4 dark:border-border">
             {headerTitle !== undefined && (
-              <span id={titleId} className={cn('shrink-0 text-lg', pinned && 'pl-4')}>
+              <span id={titleId} className="shrink-0 text-lg">
                 {headerTitle}
               </span>
             )}

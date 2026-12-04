@@ -390,12 +390,10 @@ export const NarrowArea: Story = {
     await expectPx(bounds(metadata, frame).left, 24)
     await expect(isInView(reading, metadata.parentElement!)).toBe(false)
 
-    // Still the look of the pinned column: grey content, indented title
+    // Still the look of the pinned column: grey content, title flush with the column's edge
     const content = metadata.querySelector<HTMLElement>(':scope > div:last-child')!
     await expect(getComputedStyle(content).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
-    await expect(getComputedStyle(metadata.querySelector('header > span')!).paddingLeft).toBe(
-      '16px'
-    )
+    await expect(getComputedStyle(metadata.querySelector('header > span')!).paddingLeft).toBe('0px')
   }
 }
 
