@@ -14,7 +14,7 @@ These components live in [`src/components/ui/`](src/components/ui/) and form the
 
 | Component | Description |
 | --------- | ------------ |
-| `Accordion` | Collapsible content sections. |
+| `Accordion` | Collapsible content sections; `layout="split"` shares a column's height between the open sections, `muted` adds a grey content background. |
 | `Badge` | Small status or label elements. |
 | `Button` | Buttons in various variants. |
 | `Card` | Container for grouped content. |
