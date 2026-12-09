@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import { ArrowUpIcon, DownloadIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -95,6 +95,14 @@ export const IconOnly: Story = {
     variant: 'icon',
     size: 'icon',
     'aria-label': 'Nach oben'
+  },
+  play: async ({ canvasElement }) => {
+    // Lucide icons are drawn with a 1px stroke at any size, as in the design
+    const icon = canvasElement.querySelector('svg.lucide')!
+    await expect(getComputedStyle(icon).strokeWidth).toBe('1px')
+    await expect(getComputedStyle(icon.querySelector('path')!).vectorEffect).toBe(
+      'non-scaling-stroke'
+    )
   }
 }
 
