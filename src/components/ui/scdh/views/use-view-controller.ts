@@ -22,6 +22,11 @@ export interface ViewState {
    * it next to a view, it is the first page of the swipe.
    */
   pinned?: boolean
+  /**
+   * The mode's content brings its own header row and scrolling (e.g. a split `Accordion`): the
+   * view shows no header. Meant for a view with a single mode, as there is no mode selection.
+   */
+  headerless?: boolean
 }
 
 export interface UseViewControllerOptions {

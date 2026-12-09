@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { View } from '@/components/ui/scdh/views'
 import { Button } from '@/components/ui/button'
 import { MODES, LONG_MODES } from './mock-data'
-import { Metadata } from './mock-content'
+import { Metadata, MetadataAndEntities } from './mock-content'
 
 // ---------------------------------------------------------------------------
 // Meta
@@ -83,6 +83,37 @@ export const CentredHeader: Story = {
     await expect(select.top - box.top).toBe(12)
     await expect(box.bottom - borderBottom - select.bottom).toBe(12)
     await expect(box.height - borderBottom).toBe(60)
+  }
+}
+
+/**
+ * `headerless`: the content brings its own header row and scrolling, e.g. the split Accordion with
+ * "Metadaten" and "Entitäten". The view shows no header and no padding; the content fills it.
+ */
+export const Headerless: Story = {
+  args: {
+    id: 'metadata',
+    title: undefined,
+    modes: [{ id: 'metadata', label: 'Metadaten und Entitäten', content: <MetadataAndEntities /> }],
+    pinned: true,
+    headerless: true
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const region = canvas.getByRole('region', { name: 'Metadaten und Entitäten' })
+    await expect(region.querySelector('header')).toBeNull()
+
+    // The content fills the view: the accordion's first header sits at the top
+    const top = canvas.getByRole('button', { name: 'Metadaten' }).getBoundingClientRect().top
+    await expect(top).toBe(region.getBoundingClientRect().top)
+
+    // The accordion sections scroll themselves; the view's content area neither scrolls nor
+    // takes focus, and leaves the background to the accordion
+    const content = region.querySelector<HTMLElement>(':scope > div:last-child')!
+    await expect(getComputedStyle(content).overflowY).toBe('hidden')
+    await expect(getComputedStyle(content).padding).toBe('0px')
+    await expect(content).not.toHaveAttribute('tabindex')
+    await expect(getComputedStyle(content).backgroundColor).toBe('rgba(0, 0, 0, 0)')
   }
 }
 

@@ -1,5 +1,11 @@
 import type { ViewMode, ViewState } from '@/components/ui/scdh/views'
-import { FacsimilePlaceholder, Metadata, ReadingText, TeiSource } from './mock-content'
+import {
+  FacsimilePlaceholder,
+  Metadata,
+  MetadataAndEntities,
+  ReadingText,
+  TeiSource
+} from './mock-content'
 
 // ---------------------------------------------------------------------------
 // Modes and initial views
@@ -23,6 +29,18 @@ export const METADATA_VIEW: ViewState = {
   mode: 'metadata',
   modes: [{ id: 'metadata', label: 'Metadaten', content: <Metadata /> }],
   pinned: true
+}
+
+/**
+ * The pinned column split into "Metadaten" and "Entitäten": a split Accordion that brings its own
+ * headers, so the view shows none.
+ */
+export const SPLIT_METADATA_VIEW: ViewState = {
+  id: 'metadata',
+  mode: 'metadata',
+  modes: [{ id: 'metadata', label: 'Metadaten und Entitäten', content: <MetadataAndEntities /> }],
+  pinned: true,
+  headerless: true
 }
 
 /** Metadata next to the reading text and the TEI source. */

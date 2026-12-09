@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ViewController, useViewController } from '@/components/ui/scdh/views'
 import { Button } from '@/components/ui/button'
-import { LONG_MODES, MANY_VIEWS, METADATA_VIEW, MODES, THREE_VIEWS } from './mock-data'
+import {
+  LONG_MODES,
+  MANY_VIEWS,
+  METADATA_VIEW,
+  MODES,
+  SPLIT_METADATA_VIEW,
+  THREE_VIEWS
+} from './mock-data'
 
 // ---------------------------------------------------------------------------
 // Meta
@@ -161,6 +168,44 @@ export const ThreeViews: Story = {
     await expect(
       canvas.queryByRole('navigation', { name: 'Ansicht wechseln' })
     ).not.toBeInTheDocument()
+  }
+}
+
+/**
+ * The pinned column split into "Metadaten" and "Entitäten" (a split Accordion in a `headerless`
+ * view): the accordion's headers take the place of the view header, so the line below
+ * "Metadaten" is level with the lines below the other headers.
+ */
+export const SplitMetadata: Story = {
+  args: {
+    defaultViews: [
+      SPLIT_METADATA_VIEW,
+      { id: 'reading', mode: 'reading' },
+      { id: 'tei', mode: 'tei' }
+    ],
+    closable: true
+  },
+  parameters: { frameWidth: 977 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const column = canvas.getByRole('region', { name: 'Metadaten und Entitäten' })
+    const reading = canvas.getByRole('region', { name: 'Ansicht – Lesetext' })
+    const metadata = canvas.getByRole('button', { name: 'Metadaten' })
+
+    await expect(column.querySelector('header')).toBeNull()
+    // The accordion header (an h3 around the button) carries the line, like a view header
+    await expect(metadata.parentElement!.getBoundingClientRect().bottom).toBe(
+      reading.querySelector('header')!.getBoundingClientRect().bottom
+    )
+    // Close buttons on the text views (more than `minViews` open), never on the pinned column
+    await expect(
+      within(reading).getByRole('button', { name: 'Ansicht – Lesetext schließen' })
+    ).toBeVisible()
+    await expect(within(column).queryByRole('button', { name: /schließen/ })).toBeNull()
+
+    // The split accordion fills the column down to the bottom
+    const entities = canvas.getByRole('region', { name: 'Entitäten' })
+    await expectPx(entities.getBoundingClientRect().bottom, column.getBoundingClientRect().bottom)
   }
 }
 
