@@ -72,6 +72,20 @@ export const Default: Story = {
   }
 }
 
+/** The header content sits centred: 12px above and below it, the line 60px below the top. */
+export const CentredHeader: Story = {
+  play: async ({ canvasElement }) => {
+    const header = canvasElement.querySelector('header')!
+    const box = header.getBoundingClientRect()
+    const select = within(header).getByRole('combobox').getBoundingClientRect()
+    const borderBottom = parseFloat(getComputedStyle(header).borderBottomWidth)
+
+    await expect(select.top - box.top).toBe(12)
+    await expect(box.bottom - borderBottom - select.bottom).toBe(12)
+    await expect(box.height - borderBottom).toBe(60)
+  }
+}
+
 /** A view without modes: just a title and content, e.g. the pinned metadata view. */
 export const SingleMode: Story = {
   args: { id: 'metadata', title: 'Metadaten', modes: undefined, children: <Metadata /> },

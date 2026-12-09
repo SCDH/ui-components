@@ -129,7 +129,7 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
       >
         {/* ---- Header: fixed, does not scroll ---- */}
         <div className="shrink-0">
-          <header className="box-content flex min-h-9 items-center gap-3 border-b border-ulb-grey-200 pb-4 dark:border-border">
+          <header className="box-content flex min-h-9 items-center gap-3 border-b border-ulb-grey-200 py-3 dark:border-border">
             {headerTitle !== undefined && (
               <span id={titleId} className="shrink-0 text-lg">
                 {headerTitle}
