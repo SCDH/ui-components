@@ -157,6 +157,12 @@ export const ThreeViews: Story = {
     await expect(within(metadata).queryByRole('combobox')).not.toBeInTheDocument()
     await expect(within(metadata).queryByRole('button')).not.toBeInTheDocument()
 
+    // Close buttons by default on the text views (3 open, more than `minViews`), not on the
+    // pinned "Metadaten"
+    for (const view of [reading, source]) {
+      await expect(within(view).getByRole('button', { name: /schließen/ })).toBeVisible()
+    }
+
     // Everything fits: no pager
     await expect(
       canvas.queryByRole('navigation', { name: 'Ansicht wechseln' })
