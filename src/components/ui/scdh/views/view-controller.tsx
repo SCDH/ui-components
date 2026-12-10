@@ -339,7 +339,8 @@ const ViewController = React.forwardRef<HTMLDivElement, ViewControllerProps>(
                   if (id !== undefined) controller.setActive(id)
                 }}
                 aria-label="Ansicht wechseln"
-                className="shrink-0 border-t border-ulb-grey-200 dark:border-border"
+                // Arrows flush with the outer edges of the views
+                className="shrink-0 border-t border-ulb-grey-200 px-0 dark:border-border"
               />
             )}
           </div>

@@ -196,6 +196,13 @@ export const ManyViews: Story = {
 
     await expect(segments).toHaveLength(2)
     await expect(current()).toBe(0)
+
+    // The arrows sit flush with the outer edges of the paged views
+    const area = track.getBoundingClientRect()
+    const prev = within(pager).getByRole('button', { name: 'Vorherige Seite' })
+    const next = within(pager).getByRole('button', { name: 'Nächste Seite' })
+    await expectPx(prev.getBoundingClientRect().left, area.left)
+    await expectPx(next.getBoundingClientRect().right, area.right)
     await expect(isInView(v1, track) && isInView(v2, track)).toBe(true)
     await expect(isInView(v3, track)).toBe(false)
 
