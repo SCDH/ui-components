@@ -4,6 +4,13 @@
 // replace these placeholders later.
 // ---------------------------------------------------------------------------
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger
+} from '@/components/ui/accordion'
+
 const PARAGRAPHS = [
   'Sehr geehrter Herr Kollege!',
   '[Testtext] Für Ihren Brief und die beigelegte Arbeit danke ich Ihnen. Ich habe sie mit Interesse gelesen und werde Ihnen in den nächsten Wochen ausführlicher antworten. Herr Prof. PersonF lässt Sie herzlich grüßen.',
@@ -67,10 +74,10 @@ const METADATA: [string, string[]][] = [
   ['Organisationen', ['MathVereinigung', 'Universität Ort A']]
 ]
 
-export function Metadata() {
+export function Metadata({ rows = METADATA }: { rows?: [string, string[]][] }) {
   return (
     <dl className="flex flex-col gap-3 text-md">
-      {METADATA.map(([term, values]) => (
+      {rows.map(([term, values]) => (
         <div key={term}>
           <dt className="font-medium">{term}</dt>
           {values.map(v => (
@@ -79,5 +86,25 @@ export function Metadata() {
         </div>
       ))}
     </dl>
+  )
+}
+
+/** "Metadaten" and "Entitäten" in one column: a split Accordion that brings its own headers. */
+export function MetadataAndEntities() {
+  return (
+    <Accordion layout="split" muted defaultValue={['metadata', 'entities']}>
+      <AccordionItem value="metadata">
+        <AccordionTrigger>Metadaten</AccordionTrigger>
+        <AccordionContent>
+          <Metadata rows={METADATA.slice(0, 3)} />
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="entities">
+        <AccordionTrigger>Entitäten</AccordionTrigger>
+        <AccordionContent>
+          <Metadata rows={METADATA.slice(3)} />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   )
 }
