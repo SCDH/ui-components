@@ -13,12 +13,12 @@ const meta = {
   argTypes: {
     variant: {
       control: { type: 'select' },
-      options: ['primary', 'destructive', 'outline', 'secondary', 'ghost', 'link'],
+      options: ['primary', 'secondary', 'tertiary', 'link', 'icon'],
       description: 'Button variant from shadcn/ui'
     },
     size: {
       control: { type: 'select' },
-      options: ['default', 'sm', 'lg', 'icon'],
+      options: ['default', 'sm', 'lg', 'icon', 'icon-sm', 'icon-xs'],
       description: 'Button size from shadcn/ui'
     },
     disabled: {
@@ -88,7 +88,22 @@ export const Icon: Story = {
   }
 }
 
-/** Borderless icon-only button, e.g. for pager arrows. Always set an `aria-label`. */
+/** Measures a button and its icon: [button width, button height, icon size, corner radius]. */
+const measure = (canvasElement: HTMLElement) => {
+  const button = canvasElement.querySelector('button')!
+  const box = button.getBoundingClientRect()
+  return [
+    box.width,
+    box.height,
+    button.querySelector('svg')!.getBoundingClientRect().width,
+    getComputedStyle(button).borderRadius
+  ]
+}
+
+/**
+ * Borderless icon-only button (Penpot type `icon`), e.g. for pager arrows or closing a view:
+ * 36 px with a 24 px icon. Always set an `aria-label`.
+ */
 export const IconOnly: Story = {
   args: {
     children: <ArrowUpIcon />,
@@ -97,12 +112,75 @@ export const IconOnly: Story = {
     'aria-label': 'Nach oben'
   },
   play: async ({ canvasElement }) => {
+    await expect(measure(canvasElement)).toEqual([36, 36, 24, '8px'])
+
     // Lucide icons are drawn with a 1px stroke at any size, as in the design
     const icon = canvasElement.querySelector('svg.lucide')!
     await expect(getComputedStyle(icon).strokeWidth).toBe('1px')
     await expect(getComputedStyle(icon.querySelector('path')!).vectorEffect).toBe(
       'non-scaling-stroke'
     )
+  }
+}
+
+/** Smaller icon-only button (Penpot type `icon_sm`): 28 px with a 16 px icon. */
+export const IconOnlySmall: Story = {
+  args: {
+    children: <ArrowUpIcon />,
+    variant: 'icon',
+    size: 'icon-sm',
+    'aria-label': 'Nach oben'
+  },
+  play: async ({ canvasElement }) => {
+    await expect(measure(canvasElement)).toEqual([28, 28, 16, '8px'])
+  }
+}
+
+/** Smallest icon-only button (Penpot type `icon_xs`), e.g. next to a line of text: 24 px. */
+export const IconOnlyExtraSmall: Story = {
+  args: {
+    children: <ArrowUpIcon />,
+    variant: 'icon',
+    size: 'icon-xs',
+    'aria-label': 'Nach oben'
+  },
+  play: async ({ canvasElement }) => {
+    await expect(measure(canvasElement)).toEqual([24, 24, 16, '4px'])
+  }
+}
+
+/** Selected icon button: a toggle with `aria-pressed`, darker than hover and active. */
+export const IconOnlySelected: Story = {
+  args: {
+    children: <ArrowUpIcon />,
+    variant: 'icon',
+    size: 'icon',
+    'aria-pressed': true,
+    'aria-label': 'Nach oben'
+  },
+  play: async ({ canvasElement }) => {
+    const probe = document.createElement('div')
+    probe.className = 'bg-ulb-grey-300'
+    canvasElement.append(probe)
+    const grey300 = getComputedStyle(probe).backgroundColor
+    probe.remove()
+
+    await expect(getComputedStyle(canvasElement.querySelector('button')!).backgroundColor).toBe(
+      grey300
+    )
+  }
+}
+
+/** An icon-only button with another variant keeps the 16 px icon. */
+export const TertiaryIconOnly: Story = {
+  args: {
+    children: <ArrowUpIcon />,
+    variant: 'tertiary',
+    size: 'icon',
+    'aria-label': 'Nach oben'
+  },
+  play: async ({ canvasElement }) => {
+    await expect(measure(canvasElement)).toEqual([36, 36, 16, '8px'])
   }
 }
 

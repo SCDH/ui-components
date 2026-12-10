@@ -16,7 +16,7 @@ These components live in [`src/components/ui/`](src/components/ui/) and form the
 | --------- | ------------ |
 | `Accordion` | Collapsible content sections. |
 | `Badge` | Small status or label elements. |
-| `Button` | Buttons in various variants. |
+| `Button` | Buttons in various variants. The `icon` variant is a borderless icon-only button in three sizes: `icon` (36 px, 24 px icon), `icon-sm` (28 px) and `icon-xs` (24 px); `aria-pressed` shows it as selected. |
 | `Card` | Container for grouped content. |
 | `Checkbox` | Multi-select field. |
 | `Field` | Form field with label, description, and error state. |
