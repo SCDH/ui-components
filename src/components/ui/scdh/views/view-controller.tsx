@@ -25,7 +25,10 @@ export interface ViewControllerProps
   controller?: ViewControllerApi
   /** Header label of views that offer a mode selection. Default "Ansicht". */
   title?: React.ReactNode
-  /** Shows a close button on the views that can be closed. */
+  /**
+   * Shows a close button on the views that can be closed: not pinned, and more than `minViews`
+   * views open. Default `true`; `false` hides all close buttons.
+   */
   closable?: boolean
   /** Ref to the scrolling content of a view, e.g. for synchronised scrolling. */
   getContentRef?: (viewId: string) => React.Ref<HTMLDivElement> | undefined
@@ -168,7 +171,7 @@ const ViewController = React.forwardRef<HTMLDivElement, ViewControllerProps>(
       minViews,
       controller: externalController,
       title = 'Ansicht',
-      closable = false,
+      closable = true,
       getContentRef,
       className,
       ...props
@@ -336,7 +339,8 @@ const ViewController = React.forwardRef<HTMLDivElement, ViewControllerProps>(
                   if (id !== undefined) controller.setActive(id)
                 }}
                 aria-label="Ansicht wechseln"
-                className="shrink-0 border-t border-ulb-grey-200 dark:border-border"
+                // Arrows flush with the outer edges of the views
+                className="shrink-0 border-t border-ulb-grey-200 px-0 dark:border-border"
               />
             )}
           </div>

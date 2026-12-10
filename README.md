@@ -16,7 +16,7 @@ These components live in [`src/components/ui/`](src/components/ui/) and form the
 | --------- | ------------ |
 | `Accordion` | Collapsible content sections. |
 | `Badge` | Small status or label elements. |
-| `Button` | Buttons in various variants. |
+| `Button` | Buttons in various variants. The `icon` variant is a borderless icon-only button in three sizes: `icon` (36 px, 24 px icon), `icon-sm` (28 px) and `icon-xs` (24 px); `aria-pressed` shows it as selected. |
 | `Card` | Container for grouped content. |
 | `Checkbox` | Multi-select field. |
 | `Field` | Form field with label, description, and error state. |
@@ -183,6 +183,8 @@ export function MyApp() {
   )
 }
 ```
+
+> **ViewController (since 0.7.0):** `closable` is on by default: views that can be closed (not pinned, more than `minViews` open) show a close button. Pass `closable={false}` to keep the previous behaviour.
 
 > **ViewController (since 0.6.0):** the layout follows the width of the controller itself, not the screen size, and the column widths are fixed in the component. Therefore `visibleViews` (`ViewController`), `size` (`ViewState`) and `defaultSize` / `minSize` (`View`) are gone – remove them where you pass them. At most 3 views can be open next to the pinned "Metadaten": check `canAdd` (e.g. to disable an "add view" button); `addView` returns `undefined` when no view can be added. Place the controller where its width is set from outside (a block, a `flex-1` or `1fr` area), not in a container that shrinks to fit its content.
 

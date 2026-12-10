@@ -127,4 +127,13 @@
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
+
+  /* Lucide icons: a 1px stroke at any icon size, as in the design (overrides the
+     `strokeWidth` prop; a utility such as stroke-2 still wins) */
+  .lucide {
+    stroke-width: 1;
+  }
+  .lucide * {
+    vector-effect: non-scaling-stroke;
+  }
 }

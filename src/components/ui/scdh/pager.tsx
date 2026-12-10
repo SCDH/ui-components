@@ -70,7 +70,6 @@ const Pager = React.forwardRef<HTMLElement, PagerProps>(
           variant="icon"
           size="icon"
           aria-label="Vorherige Seite"
-          className="text-ulb-grey-700"
           disabled={current <= 0}
           onClick={() => goTo(current - 1)}
         >
@@ -107,7 +106,6 @@ const Pager = React.forwardRef<HTMLElement, PagerProps>(
           variant="icon"
           size="icon"
           aria-label="Nächste Seite"
-          className="text-ulb-grey-700"
           disabled={current >= last}
           onClick={() => goTo(current + 1)}
         >

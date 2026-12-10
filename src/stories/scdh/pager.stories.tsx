@@ -43,6 +43,16 @@ export const Default: Story = {
       'true'
     )
 
+    // Arrow icons are drawn in the text colour: black, or white in dark mode
+    const probe = document.createElement('div')
+    probe.className = 'text-foreground'
+    canvasElement.append(probe)
+    const foreground = getComputedStyle(probe).color
+    probe.remove()
+    for (const arrow of [previous, next]) {
+      await expect(getComputedStyle(arrow.querySelector('svg')!).color).toBe(foreground)
+    }
+
     // Arrows and progress bar segments show the pointer cursor
     await expect(getComputedStyle(next).cursor).toBe('pointer')
     await expect(

@@ -157,6 +157,12 @@ export const ThreeViews: Story = {
     await expect(within(metadata).queryByRole('combobox')).not.toBeInTheDocument()
     await expect(within(metadata).queryByRole('button')).not.toBeInTheDocument()
 
+    // Close buttons by default on the text views (3 open, more than `minViews`), not on the
+    // pinned "Metadaten"
+    for (const view of [reading, source]) {
+      await expect(within(view).getByRole('button', { name: /schließen/ })).toBeVisible()
+    }
+
     // Everything fits: no pager
     await expect(
       canvas.queryByRole('navigation', { name: 'Ansicht wechseln' })
@@ -190,6 +196,13 @@ export const ManyViews: Story = {
 
     await expect(segments).toHaveLength(2)
     await expect(current()).toBe(0)
+
+    // The arrows sit flush with the outer edges of the paged views
+    const area = track.getBoundingClientRect()
+    const prev = within(pager).getByRole('button', { name: 'Vorherige Seite' })
+    const next = within(pager).getByRole('button', { name: 'Nächste Seite' })
+    await expectPx(prev.getBoundingClientRect().left, area.left)
+    await expectPx(next.getBoundingClientRect().right, area.right)
     await expect(isInView(v1, track) && isInView(v2, track)).toBe(true)
     await expect(isInView(v3, track)).toBe(false)
 
