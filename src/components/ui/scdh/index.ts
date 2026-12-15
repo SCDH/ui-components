@@ -68,3 +68,6 @@ export type {
   ViewState,
   UseViewControllerOptions
 } from './views'
+
+export { AnnotationToggle, annotationToggleVariants } from './annotations'
+export type { AnnotationToggleProps, AnnotationCategory } from './annotations'

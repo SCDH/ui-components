@@ -48,6 +48,7 @@ These components live in [`src/components/ui/scdh/`](src/components/ui/scdh/) an
 | `NavMenu` | **Prototype.** Main menu with sub items (mobile drawer): the label leads to the item's page, the arrow next to it expands the sub items. `NavSubmenu` shows the sub items of one main item as a column (desktop), `NavMenuItem` is a single row. |
 | `EntryList` | List of entries in a card (e.g. "Alle Briefe" in the sidebar) with the selected entry on grey and a blue edge. Entries are buttons or links; controlled or uncontrolled selection. |
 | `Pager` | Compact navigation for swipeable pages: arrows plus a progress bar (tap to jump). Does not swipe itself. |
+| `AnnotationToggle` | Switches the annotations of one entity in the reading text on and off. A bar on the left shows the state in the colour of the `category` (`person` yellow, `place` blue, `organisation` pink); `variant="header"` is the bold switch for a whole category. |
 | `View` | One view of a document: fixed header with mode selection (e.g. reading text, TEI source, facsimile) above its own scrolling content. With `headerless` the content brings its own header rows and scrolling (e.g. a split `Accordion` with "Metadaten" and "Entitäten"). |
 
 ### Composites
