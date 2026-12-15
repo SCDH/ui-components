@@ -15,15 +15,22 @@ const buttonVariants = cva(
         tertiary:
           'bg-white border border-ulb-grey-200 text-black hover:bg-ulb-grey-100 active:bg-ulb-grey-200',
         link: 'text-ulb-grey-900 underline-offset-4 underline  hover:decoration-transparent',
-        icon: 'bg-transparent text-foreground hover:bg-ulb-grey-100 active:bg-ulb-grey-200 dark:hover:bg-accent dark:active:bg-secondary'
+        // Borderless icon-only button; `aria-pressed` marks it as selected
+        icon: 'bg-transparent text-foreground hover:bg-ulb-grey-100 active:bg-ulb-grey-200 aria-pressed:bg-ulb-grey-300 dark:hover:bg-accent dark:active:bg-secondary dark:aria-pressed:bg-secondary'
       },
       size: {
         default: 'h-[36px] px-3 text-lg',
         sm: 'h-[28px] px-2  font-small text-md gap-075',
         lg: 'h-[36px] px-3 text-lg',
-        icon: 'h-[36px] w-[36px]'
+        icon: 'h-[36px] w-[36px]',
+        'icon-sm': 'size-7',
+        'icon-xs': 'size-6 rounded'
       }
     },
+    compoundVariants: [
+      // The large icon button carries a 24 px icon; an icon with its own size class keeps it
+      { variant: 'icon', size: 'icon', class: "[&_svg:not([class*='size-'])]:size-6" }
+    ],
     defaultVariants: {
       variant: 'primary',
       size: 'default'
