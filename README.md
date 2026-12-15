@@ -22,6 +22,7 @@ These components live in [`src/components/ui/`](src/components/ui/) and form the
 | `Field` | Form field with label, description, and error state. |
 | `Input` | Single-line input field. |
 | `Label` | Label for form elements. |
+| `Popover` | Small floating panel that opens on click (`PopoverTrigger`, `PopoverContent`), 200 px wide, below its trigger and flush with its left edge (e.g. the annotations of a passage in the reading text). |
 | `RadioGroup` | Group of single-select fields. |
 | `Select` | Dropdown selection. |
 | `Separator` | Visual divider. |
