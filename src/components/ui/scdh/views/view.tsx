@@ -42,10 +42,17 @@ export interface ViewProps extends Omit<
   /** Additional buttons on the right of the header. */
   actions?: React.ReactNode
   /**
-   * Look of a pinned view (e.g. "Metadaten"): the title is indented and the content sits on a grey
-   * background over the full height.
+   * Look of a pinned view (e.g. "Metadaten"): the content sits on a grey background over the full
+   * height.
    */
   pinned?: boolean
+  /**
+   * The content brings its own header row and scrolling, e.g. a split `Accordion` with "Metadaten"
+   * and "Entitäten": the view shows no header and no padding, and the content fills it. Its
+   * header rows are as high as a view header, so the lines stay level with the other views.
+   * The view needs a name then: `aria-label`, a plain-text `title` or a single mode's label.
+   */
+  headerless?: boolean
   /** Shows a close button in the header. */
   onClose?: () => void
   /** Ref to the scrolling content container. */
@@ -75,6 +82,7 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
       onModeChange,
       actions,
       pinned = false,
+      headerless = false,
       onClose,
       contentRef,
       children,
@@ -128,59 +136,67 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
         {...props}
       >
         {/* ---- Header: fixed, does not scroll ---- */}
-        <div className="shrink-0">
-          <header className="box-content flex min-h-9 items-center gap-3 border-b border-ulb-grey-200 pb-4 dark:border-border">
-            {headerTitle !== undefined && (
-              <span id={titleId} className={cn('shrink-0 text-lg', pinned && 'pl-4')}>
-                {headerTitle}
-              </span>
-            )}
-
-            {hasModeSelection && modes && (
-              <Select value={currentMode?.id} onValueChange={setModeId}>
-                <SelectTrigger
-                  id={triggerId}
-                  aria-labelledby={
-                    headerTitle !== undefined ? `${titleId} ${triggerId}` : undefined
-                  }
-                  className="min-w-[108px] max-w-full bg-background text-lg"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  {modes.map(m => (
-                    <SelectItem key={m.id} value={m.id}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-
-            <div className="ml-auto flex shrink-0 items-center gap-1">
-              {actions}
-              {onClose && (
-                <Button
-                  type="button"
-                  variant="icon"
-                  size="icon"
-                  aria-label={`${nameForButtons} schließen`}
-                  onClick={onClose}
-                >
-                  <X />
-                </Button>
+        {!headerless && (
+          <div className="shrink-0">
+            <header className="box-content flex min-h-9 items-center gap-3 border-b border-ulb-grey-200 py-3 dark:border-border">
+              {headerTitle !== undefined && (
+                <span id={titleId} className="shrink-0 text-lg">
+                  {headerTitle}
+                </span>
               )}
-            </div>
-          </header>
-        </div>
+
+              {hasModeSelection && modes && (
+                <Select value={currentMode?.id} onValueChange={setModeId}>
+                  <SelectTrigger
+                    id={triggerId}
+                    aria-labelledby={
+                      headerTitle !== undefined ? `${titleId} ${triggerId}` : undefined
+                    }
+                    className="min-w-[108px] max-w-full bg-background text-lg"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    {modes.map(m => (
+                      <SelectItem key={m.id} value={m.id}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                {actions}
+                {onClose && (
+                  <Button
+                    type="button"
+                    variant="icon"
+                    size="icon"
+                    aria-label={`${nameForButtons} schließen`}
+                    onClick={onClose}
+                  >
+                    <X />
+                  </Button>
+                )}
+              </div>
+            </header>
+          </div>
+        )}
 
         {/* ---- Content: the only part that scrolls ---- */}
         <div
           ref={contentRef}
-          tabIndex={0}
+          // Headerless: the content scrolls itself, so this area is no stop for the keyboard
+          tabIndex={headerless ? undefined : 0}
           className={cn(
-            'min-h-0 flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-scdh-blue-700',
-            pinned ? 'bg-ulb-grey-050 p-4 dark:bg-secondary' : 'py-4'
+            'min-h-0 flex-1',
+            headerless
+              ? 'overflow-hidden'
+              : [
+                  'overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-scdh-blue-700',
+                  pinned ? 'bg-ulb-grey-050 p-4 dark:bg-secondary' : 'py-4'
+                ]
           )}
         >
           {modes ? currentMode?.content : children}

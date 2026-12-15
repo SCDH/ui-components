@@ -284,6 +284,7 @@ const ViewController = React.forwardRef<HTMLDivElement, ViewControllerProps>(
           mode={view.mode}
           onModeChange={modeId => controller.setMode(view.id, modeId)}
           pinned={view.pinned}
+          headerless={view.headerless}
           onClose={
             closable && controller.canClose(view.id)
               ? () => controller.closeView(view.id)

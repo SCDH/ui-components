@@ -26,6 +26,19 @@
 @theme {
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  /* Split accordion: the open sections share the height via flex-grow */
+  --animate-accordion-split-open: accordion-split-open 0.25s ease-out;
+  --animate-accordion-split-close: accordion-split-close 0.25s ease-out forwards;
+}
+
+@keyframes accordion-split-open {
+  from { flex-grow: 0; }
+  to { flex-grow: 1; }
+}
+
+@keyframes accordion-split-close {
+  from { flex-grow: 1; }
+  to { flex-grow: 0; }
 }
 
 @keyframes accordion-down {
