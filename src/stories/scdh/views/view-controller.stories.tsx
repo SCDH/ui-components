@@ -216,6 +216,44 @@ export const SplitMetadata: Story = {
 }
 
 // ---------------------------------------------------------------------------
+// Annotations
+// ---------------------------------------------------------------------------
+
+/**
+ * Annotations of register entities: "Entitäten" holds one `AnnotationToggleGroup` per category.
+ * Everything is off at first; a header switches its whole category.
+ */
+export const Annotations: Story = {
+  args: {
+    defaultViews: [
+      SPLIT_METADATA_VIEW,
+      { id: 'reading', mode: 'reading' },
+      { id: 'tei', mode: 'tei' }
+    ]
+  },
+  parameters: { frameWidth: 977 },
+  play: async ({ canvasElement }) => {
+    const entities = within(within(canvasElement).getByRole('region', { name: 'Entitäten' }))
+    const switchedOn = () =>
+      entities
+        .getAllByRole('button')
+        .filter(button => button.getAttribute('aria-pressed') === 'true')
+        .map(button => button.textContent)
+
+    await expect(entities.getAllByRole('group').map(group => group.ariaLabel)).toEqual([
+      'Personen',
+      'Orte',
+      'Organisationen'
+    ])
+    await expect(switchedOn()).toEqual([])
+
+    // The header "Personen" switches all persons on, and only them
+    await userEvent.click(entities.getByRole('button', { name: 'Personen' }))
+    await expect(switchedOn()).toEqual(['Personen', 'PersonB', 'PersonF'])
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Paging
 // ---------------------------------------------------------------------------
 

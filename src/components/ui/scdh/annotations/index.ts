@@ -1,3 +1,5 @@
 export { AnnotationToggle, annotationToggleVariants } from './annotation-toggle'
 export type { AnnotationToggleProps } from './annotation-toggle'
+export { AnnotationToggleGroup } from './annotation-toggle-group'
+export type { AnnotationToggleGroupProps, AnnotationEntity } from './annotation-toggle-group'
 export type { AnnotationCategory } from './annotation-category'

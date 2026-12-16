@@ -4,12 +4,15 @@
 // replace these placeholders later.
 // ---------------------------------------------------------------------------
 
+import * as React from 'react'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger
 } from '@/components/ui/accordion'
+import { AnnotationToggleGroup } from '@/components/ui/scdh/annotations/annotation-toggle-group'
+import type { AnnotationToggleGroupProps } from '@/components/ui/scdh/annotations/annotation-toggle-group'
 
 const PARAGRAPHS = [
   'Sehr geehrter Herr Kollege!',
@@ -89,6 +92,45 @@ export function Metadata({ rows = METADATA }: { rows?: [string, string[]][] }) {
   )
 }
 
+/** The entities named in the reading text, by category */
+const ENTITY_GROUPS: Pick<AnnotationToggleGroupProps, 'category' | 'label' | 'entities'>[] = [
+  {
+    category: 'person',
+    label: 'Personen',
+    entities: [
+      { value: 'personB', label: 'PersonB', href: '#register/personB' },
+      { value: 'personF', label: 'PersonF', href: '#register/personF' }
+    ]
+  },
+  {
+    category: 'place',
+    label: 'Orte',
+    entities: [{ value: 'stadtA', label: 'StadtA', href: '#register/stadtA' }]
+  },
+  {
+    category: 'organisation',
+    label: 'Organisationen',
+    entities: [{ value: 'uniStadtA', label: 'UniStadtA', href: '#register/uniStadtA' }]
+  }
+]
+
+/** The switches of all categories; everything is off at first */
+export function Entities() {
+  const [value, setValue] = React.useState<string[]>([])
+  return (
+    <div className="flex flex-col gap-4">
+      {ENTITY_GROUPS.map(group => (
+        <AnnotationToggleGroup
+          key={group.category}
+          {...group}
+          value={value}
+          onValueChange={setValue}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** "Metadaten" and "Entitäten" in one column: a split Accordion that brings its own headers. */
 export function MetadataAndEntities() {
   return (
@@ -102,7 +144,7 @@ export function MetadataAndEntities() {
       <AccordionItem value="entities">
         <AccordionTrigger>Entitäten</AccordionTrigger>
         <AccordionContent>
-          <Metadata rows={METADATA.slice(3)} />
+          <Entities />
         </AccordionContent>
       </AccordionItem>
     </Accordion>
