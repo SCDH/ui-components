@@ -136,7 +136,7 @@ export const IconOnlySmall: Story = {
   }
 }
 
-/** Smallest icon-only button (Penpot type `icon_xs`), e.g. next to a line of text: 24 px. */
+/** Smallest icon-only button (Penpot type `icon_xs`), e.g. next to a line of text: 24 px, square corners. */
 export const IconOnlyExtraSmall: Story = {
   args: {
     children: <ArrowUpIcon />,
@@ -145,7 +145,7 @@ export const IconOnlyExtraSmall: Story = {
     'aria-label': 'Nach oben'
   },
   play: async ({ canvasElement }) => {
-    await expect(measure(canvasElement)).toEqual([24, 24, 16, '4px'])
+    await expect(measure(canvasElement)).toEqual([24, 24, 16, '0px'])
   }
 }
 

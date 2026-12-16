@@ -24,7 +24,8 @@ const buttonVariants = cva(
         lg: 'h-[36px] px-3 text-lg',
         icon: 'h-[36px] w-[36px]',
         'icon-sm': 'size-7',
-        'icon-xs': 'size-6 rounded'
+        // Square corners, so that it sits flush against a row such as an AnnotationToggle
+        'icon-xs': 'size-6 rounded-none'
       }
     },
     compoundVariants: [
