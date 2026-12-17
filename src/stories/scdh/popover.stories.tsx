@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import * as React from 'react'
 import { expect, screen, userEvent, within } from 'storybook/test'
 import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverBoundary, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 const meta = {
   title: 'SCDH-UI/Popover',
@@ -112,5 +113,70 @@ export const NearBottomEdge: Story = {
     const box = content.getBoundingClientRect()
     await expect(Math.abs(trigger.top - box.bottom - 6)).toBeLessThanOrEqual(0.5)
     await expect(box.left - trigger.left).toBe(0)
+  }
+}
+
+/**
+ * Near the right edge of the screen the popover moves left, but keeps 24px from the edge (the
+ * margin of the ViewController), so that on a phone it stays inside the column
+ */
+export const NearRightEdge: Story = {
+  render: () => (
+    <div className="fixed top-10 right-2">
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="tertiary">Heinrich Scholz</Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <p>Heinrich Scholz</p>
+          <a href="#register" className="text-md underline">
+            Link zum Registereintrag
+          </a>
+        </PopoverContent>
+      </Popover>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const content = await open(canvasElement)
+    const box = content.getBoundingClientRect()
+
+    await expect(document.documentElement.clientWidth - box.right).toBe(24)
+  }
+}
+
+/** A grey area of 320px with the trigger at its right end, the area as `PopoverBoundary` */
+function BoundaryDemo() {
+  const [area, setArea] = React.useState<HTMLDivElement | null>(null)
+  return (
+    <div ref={setArea} data-testid="area" className="flex w-[320px] justify-end bg-ulb-grey-050">
+      <PopoverBoundary element={area}>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="tertiary">Heinrich Scholz</Button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <p>Heinrich Scholz</p>
+            <a href="#register" className="text-md underline">
+              Link zum Registereintrag
+            </a>
+          </PopoverContent>
+        </Popover>
+      </PopoverBoundary>
+    </div>
+  )
+}
+
+/**
+ * Inside a `PopoverBoundary` (e.g. a view) the popover stays within that area, flush with its
+ * edges, even where the screen would leave room
+ */
+export const InsideBoundary: Story = {
+  render: () => <BoundaryDemo />,
+  play: async ({ canvasElement }) => {
+    const content = await open(canvasElement)
+    const area = within(canvasElement).getByTestId('area').getBoundingClientRect()
+    const box = content.getBoundingClientRect()
+
+    await expect(Math.abs(box.right - area.right)).toBeLessThanOrEqual(0.5)
   }
 }
