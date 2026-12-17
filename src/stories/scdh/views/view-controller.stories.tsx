@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, waitFor, within } from 'storybook/test'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import { ViewController, useViewController } from '@/components/ui/scdh/views'
 import { Button } from '@/components/ui/button'
+import { AnnotationProvider } from '@/components/ui/scdh/annotations/annotation-provider'
 import {
+  ANNOTATED_MODES,
   LONG_MODES,
   MANY_VIEWS,
   METADATA_VIEW,
@@ -220,25 +222,38 @@ export const SplitMetadata: Story = {
 // ---------------------------------------------------------------------------
 
 /**
- * Annotations of register entities: "Entitäten" holds one `AnnotationToggleGroup` per category.
- * Everything is off at first; a header switches its whole category.
+ * Annotations of register entities. An `AnnotationProvider` around the controller shares which
+ * entities are switched on: "Entitäten" holds one `AnnotationToggleGroup` per category, the
+ * reading text an `AnnotationMark` per passage. Everything is off at first; a switch applies to
+ * all views at once, a header to its whole category. A mark opens a popover with the entity.
  */
 export const Annotations: Story = {
   args: {
+    modes: ANNOTATED_MODES,
     defaultViews: [
       SPLIT_METADATA_VIEW,
       { id: 'reading', mode: 'reading' },
-      { id: 'tei', mode: 'tei' }
+      { id: 'reading-2', mode: 'reading' }
     ]
   },
   parameters: { frameWidth: 977 },
+  render: args => (
+    <AnnotationProvider>
+      <ViewController {...args} />
+    </AnnotationProvider>
+  ),
   play: async ({ canvasElement }) => {
-    const entities = within(within(canvasElement).getByRole('region', { name: 'Entitäten' }))
+    const canvas = within(canvasElement)
+    const entities = within(canvas.getByRole('region', { name: 'Entitäten' }))
+    const readings = canvas.getAllByRole('region', { name: 'Ansicht – Lesetext' })
     const switchedOn = () =>
       entities
         .getAllByRole('button')
         .filter(button => button.getAttribute('aria-pressed') === 'true')
         .map(button => button.textContent)
+    /** Number of active marks with this text, per reading view */
+    const marks = (name: string) =>
+      readings.map(reading => within(reading).queryAllByRole('button', { name }).length)
 
     await expect(entities.getAllByRole('group').map(group => group.ariaLabel)).toEqual([
       'Personen',
@@ -246,10 +261,75 @@ export const Annotations: Story = {
       'Organisationen'
     ])
     await expect(switchedOn()).toEqual([])
+    await expect(marks('Prof. PersonF')).toEqual([0, 0])
+
+    // One switch marks the passages of its entity in both views, and only those
+    await userEvent.click(entities.getByRole('button', { name: 'PersonF' }))
+    await expect(marks('Prof. PersonF')).toEqual([1, 1])
+    await expect(marks('PersonB')).toEqual([0, 0])
+    await expect(marks('StadtA')).toEqual([0, 0])
+
+    // A mark opens the popover with the entity and its register link
+    await userEvent.click(within(readings[1]).getByRole('button', { name: 'Prof. PersonF' }))
+    const popover = await screen.findByRole('dialog', { name: 'PersonF' })
+    await expect(
+      within(popover).getByRole('link', { name: 'Link zum Registereintrag' })
+    ).toHaveAttribute('href', '#register/personF')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
     // The header "Personen" switches all persons on, and only them
     await userEvent.click(entities.getByRole('button', { name: 'Personen' }))
     await expect(switchedOn()).toEqual(['Personen', 'PersonB', 'PersonF'])
+    await expect(marks('PersonB')).toEqual([1, 1])
+    await expect(marks('StadtA')).toEqual([0, 0])
+
+    // The popover stays within the view of its mark, even where the next view leaves no room
+    await userEvent.click(entities.getByRole('button', { name: 'StadtA' }))
+    await userEvent.click(within(readings[0]).getByRole('button', { name: 'StadtA' }))
+    const place = await screen.findByRole('dialog', { name: 'StadtA' })
+    await Promise.all(place.getAnimations().map(animation => animation.finished))
+    const view = readings[0].getBoundingClientRect()
+    const box = place.getBoundingClientRect()
+    await expect(box.left).toBeGreaterThanOrEqual(view.left)
+    await expect(box.right).toBeLessThanOrEqual(view.right + 0.5)
+  }
+}
+
+/**
+ * On a phone one view shows at a time: a switch set in "Entitäten" still holds after paging to
+ * the reading text and back.
+ */
+export const AnnotationsMobile: Story = {
+  args: {
+    modes: ANNOTATED_MODES,
+    defaultViews: [SPLIT_METADATA_VIEW, { id: 'reading', mode: 'reading' }]
+  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  render: args => (
+    <AnnotationProvider>
+      <ViewController {...args} />
+    </AnnotationProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const pager = canvas.getByRole('navigation', { name: 'Ansicht wechseln' })
+    const page = (n: number) => within(pager).getByRole('button', { name: `Seite ${n} von 2` })
+    const entities = within(canvas.getByRole('region', { name: 'Entitäten' }))
+    const reading = canvas.getByRole('region', { name: 'Ansicht – Lesetext' })
+
+    await userEvent.click(entities.getByRole('button', { name: 'PersonF' }))
+
+    await userEvent.click(page(2))
+    await waitFor(() => expect(page(2)).toHaveAttribute('aria-current', 'true'))
+    await expect(within(reading).getByRole('button', { name: 'Prof. PersonF' })).toBeVisible()
+
+    await userEvent.click(page(1))
+    await waitFor(() => expect(page(1)).toHaveAttribute('aria-current', 'true'))
+    await expect(entities.getByRole('button', { name: 'PersonF' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
   }
 }
 

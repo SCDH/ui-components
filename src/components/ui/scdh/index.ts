@@ -69,8 +69,17 @@ export type {
   UseViewControllerOptions
 } from './views'
 
-export { AnnotationToggle, AnnotationToggleGroup, annotationToggleVariants } from './annotations'
+export {
+  AnnotationProvider,
+  AnnotationMark,
+  AnnotationToggle,
+  AnnotationToggleGroup,
+  annotationToggleVariants,
+  useAnnotationSelection
+} from './annotations'
 export type {
+  AnnotationProviderProps,
+  AnnotationMarkProps,
   AnnotationToggleProps,
   AnnotationToggleGroupProps,
   AnnotationEntity,

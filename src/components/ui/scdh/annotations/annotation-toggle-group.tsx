@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/utils'
 import type { AnnotationCategory } from './annotation-category'
+import { useAnnotationSelection } from './annotation-provider'
 import { AnnotationToggle } from './annotation-toggle'
 
 /** One entity of a category, e.g. a person, with the link to its register entry */
@@ -38,10 +39,15 @@ const AnnotationToggleGroup = React.forwardRef<HTMLDivElement, AnnotationToggleG
     { category, label, entities, value, defaultValue = [], onValueChange, className, ...props },
     ref
   ) => {
+    // Inside an AnnotationProvider (and without a `value` of its own) the group shares its selection
+    const shared = useAnnotationSelection()
     const [selected, setSelected] = useControllableState<string[]>({
-      value,
+      value: value ?? shared?.value,
       defaultValue,
-      onChange: onValueChange
+      onChange: next => {
+        if (value === undefined) shared?.setValue(next)
+        onValueChange?.(next)
+      }
     })
 
     const toggle = (entity: string, on: boolean) =>

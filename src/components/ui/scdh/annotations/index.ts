@@ -1,3 +1,7 @@
+export { AnnotationProvider, useAnnotationSelection } from './annotation-provider'
+export type { AnnotationProviderProps } from './annotation-provider'
+export { AnnotationMark } from './annotation-mark'
+export type { AnnotationMarkProps } from './annotation-mark'
 export { AnnotationToggle, annotationToggleVariants } from './annotation-toggle'
 export type { AnnotationToggleProps } from './annotation-toggle'
 export { AnnotationToggleGroup } from './annotation-toggle-group'
