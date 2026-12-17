@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { Button } from '@/components/ui/button'
+import { PopoverBoundary } from '@/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -102,6 +103,18 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
       onChange: onModeChange
     })
 
+    // The content area is the boundary for popovers inside it (e.g. of an annotation), so that
+    // they stay within the view; the ref from outside is kept
+    const [contentElement, setContentElement] = React.useState<HTMLDivElement | null>(null)
+    const setContentRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        setContentElement(node)
+        if (typeof contentRef === 'function') contentRef(node)
+        else if (contentRef) (contentRef as React.RefObject<HTMLDivElement | null>).current = node
+      },
+      [contentRef]
+    )
+
     const currentMode = modes?.find(m => m.id === currentModeId) ?? modes?.[0]
     const hasModeSelection = (modes?.length ?? 0) > 1
     const headerTitle = title ?? (modes?.length === 1 ? modes[0].label : undefined)
@@ -186,7 +199,7 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
 
         {/* ---- Content: the only part that scrolls ---- */}
         <div
-          ref={contentRef}
+          ref={setContentRef}
           // Headerless: the content scrolls itself, so this area is no stop for the keyboard
           tabIndex={headerless ? undefined : 0}
           className={cn(
@@ -199,7 +212,9 @@ const View = React.forwardRef<HTMLElement, ViewProps>(
                 ]
           )}
         >
-          {modes ? currentMode?.content : children}
+          <PopoverBoundary element={contentElement}>
+            {modes ? currentMode?.content : children}
+          </PopoverBoundary>
         </div>
       </section>
     )

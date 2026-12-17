@@ -10,6 +10,9 @@ import {
   AccordionItem,
   AccordionTrigger
 } from '@/components/ui/accordion'
+import { AnnotationMark } from '@/components/ui/scdh/annotations/annotation-mark'
+import { AnnotationToggleGroup } from '@/components/ui/scdh/annotations/annotation-toggle-group'
+import type { AnnotationToggleGroupProps } from '@/components/ui/scdh/annotations/annotation-toggle-group'
 
 const PARAGRAPHS = [
   'Sehr geehrter Herr Kollege!',
@@ -21,10 +24,56 @@ const PARAGRAPHS = [
 const FILLER =
   '[Testtext] Dabei hat es sich gezeigt, dass man auch die Axiomatisierungstheoreme sehr einfach auf die für den Kalkül ohne Funktionale zurückführen kann. Es würde mich sehr interessieren, wie Sie selbst zu meinen neuen Untersuchungen stehen.'
 
-export function ReadingText({ long = false }: { long?: boolean }) {
+/** The register entities named in the reading text */
+const ENTITIES = {
+  personB: { value: 'personB', label: 'PersonB', href: '#register/personB' },
+  personF: { value: 'personF', label: 'PersonF', href: '#register/personF' },
+  stadtA: { value: 'stadtA', label: 'StadtA', href: '#register/stadtA' },
+  uniStadtA: { value: 'uniStadtA', label: 'UniStadtA', href: '#register/uniStadtA' }
+}
+
+/** The paragraphs with their passages marked as annotations (as an app maps them from TEI) */
+const ANNOTATED_PARAGRAPHS = [
+  PARAGRAPHS[0],
+  <>
+    [Testtext] Für Ihren Brief und die beigelegte Arbeit danke ich Ihnen. Ich habe sie mit Interesse
+    gelesen und werde Ihnen in den nächsten Wochen ausführlicher antworten. Herr{' '}
+    <AnnotationMark category="person" entity={ENTITIES.personF}>
+      Prof. PersonF
+    </AnnotationMark>{' '}
+    lässt Sie herzlich grüßen.
+  </>,
+  <>
+    [Testtext] Eine Einladung nach{' '}
+    <AnnotationMark category="place" entity={ENTITIES.stadtA}>
+      StadtA
+    </AnnotationMark>{' '}
+    lässt sich gewiss einrichten. Ich werde mit der{' '}
+    <AnnotationMark category="organisation" entity={ENTITIES.uniStadtA}>
+      UniStadtA
+    </AnnotationMark>{' '}
+    sprechen und Ihnen die formale Einladung zusenden, sobald der Termin feststeht.
+  </>,
+  <>
+    Mit freundlichen Grüßen
+    {'\n'}
+    <AnnotationMark category="person" entity={ENTITIES.personB}>
+      PersonB
+    </AnnotationMark>
+  </>
+]
+
+/** The letter; with `annotated`, its register entities are marked (see `AnnotationMark`) */
+export function ReadingText({
+  long = false,
+  annotated = false
+}: {
+  long?: boolean
+  annotated?: boolean
+}) {
   return (
     <div className="flex flex-col gap-4 text-base leading-relaxed">
-      {PARAGRAPHS.map((p, i) => (
+      {(annotated ? ANNOTATED_PARAGRAPHS : PARAGRAPHS).map((p, i) => (
         <p key={i} className="whitespace-pre-line">
           {p}
         </p>
@@ -89,6 +138,27 @@ export function Metadata({ rows = METADATA }: { rows?: [string, string[]][] }) {
   )
 }
 
+/** The entities named in the reading text, by category */
+const ENTITY_GROUPS: Pick<AnnotationToggleGroupProps, 'category' | 'label' | 'entities'>[] = [
+  { category: 'person', label: 'Personen', entities: [ENTITIES.personB, ENTITIES.personF] },
+  { category: 'place', label: 'Orte', entities: [ENTITIES.stadtA] },
+  { category: 'organisation', label: 'Organisationen', entities: [ENTITIES.uniStadtA] }
+]
+
+/**
+ * The switches of all categories, everything off at first. Inside an `AnnotationProvider` they
+ * share its selection with the marks in the reading text.
+ */
+export function Entities() {
+  return (
+    <div className="flex flex-col gap-4">
+      {ENTITY_GROUPS.map(group => (
+        <AnnotationToggleGroup key={group.category} {...group} />
+      ))}
+    </div>
+  )
+}
+
 /** "Metadaten" and "Entitäten" in one column: a split Accordion that brings its own headers. */
 export function MetadataAndEntities() {
   return (
@@ -102,7 +172,7 @@ export function MetadataAndEntities() {
       <AccordionItem value="entities">
         <AccordionTrigger>Entitäten</AccordionTrigger>
         <AccordionContent>
-          <Metadata rows={METADATA.slice(3)} />
+          <Entities />
         </AccordionContent>
       </AccordionItem>
     </Accordion>

@@ -22,6 +22,7 @@ These components live in [`src/components/ui/`](src/components/ui/) and form the
 | `Field` | Form field with label, description, and error state. |
 | `Input` | Single-line input field. |
 | `Label` | Label for form elements. |
+| `Popover` | Small floating panel that opens on click (`PopoverTrigger`, `PopoverContent`), 200 px wide, below its trigger and flush with its left edge (e.g. the annotations of a passage in the reading text). Inside a `PopoverBoundary` it stays within that area (every `View` sets one around its content); otherwise it keeps 24 px from the screen edges. |
 | `RadioGroup` | Group of single-select fields. |
 | `Select` | Dropdown selection. |
 | `Separator` | Visual divider. |
@@ -47,6 +48,10 @@ These components live in [`src/components/ui/scdh/`](src/components/ui/scdh/) an
 | `NavMenu` | **Prototype.** Main menu with sub items (mobile drawer): the label leads to the item's page, the arrow next to it expands the sub items. `NavSubmenu` shows the sub items of one main item as a column (desktop), `NavMenuItem` is a single row. |
 | `EntryList` | List of entries in a card (e.g. "Alle Briefe" in the sidebar) with the selected entry on grey and a blue edge. Entries are buttons or links; controlled or uncontrolled selection. |
 | `Pager` | Compact navigation for swipeable pages: arrows plus a progress bar (tap to jump). Does not swipe itself. |
+| `AnnotationToggle` | Switches the annotations of one entity in the reading text on and off. A bar on the left shows the state in the colour of the `category` (`person` yellow, `place` blue, `organisation` pink); `variant="header"` is the bold switch for a whole category. |
+| `AnnotationToggleGroup` | The switches of one category (e.g. "Personen"): a header switch for the whole category above one `AnnotationToggle` per entity, each with a small link to its register entry. The header is on only when every entity is on. Inside an `AnnotationProvider` the groups share its selection; otherwise use `value` + `onValueChange`. |
+| `AnnotationMark` | A passage of the reading text that refers to a register entity. While the entity is switched on, it is highlighted in the colour of its category and opens a `Popover` with the entity and its register link; otherwise it is plain text. |
+| `AnnotationProvider` | Shares which entities are switched on between the `AnnotationToggleGroup`s and the `AnnotationMark`s, e.g. around a `ViewController`, so that a switch applies to all views at once. |
 | `View` | One view of a document: fixed header with mode selection (e.g. reading text, TEI source, facsimile) above its own scrolling content. With `headerless` the content brings its own header rows and scrolling (e.g. a split `Accordion` with "Metadaten" and "Entitäten"). |
 
 ### Composites

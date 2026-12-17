@@ -17,6 +17,12 @@ export const MODES: ViewMode[] = [
   { id: 'facsimile', label: 'Faksimile', content: <FacsimilePlaceholder /> }
 ]
 
+/** As `MODES`, with the register entities in the reading text marked (inside an AnnotationProvider) */
+export const ANNOTATED_MODES: ViewMode[] = [
+  { id: 'reading', label: 'Lesetext', content: <ReadingText annotated /> },
+  ...MODES.slice(1)
+]
+
 export const LONG_MODES: ViewMode[] = [
   { id: 'reading', label: 'Lesetext', content: <ReadingText long /> },
   { id: 'tei', label: 'TEI-Quelltext', content: <TeiSource long /> },

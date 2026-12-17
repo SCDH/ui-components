@@ -68,3 +68,20 @@ export type {
   ViewState,
   UseViewControllerOptions
 } from './views'
+
+export {
+  AnnotationProvider,
+  AnnotationMark,
+  AnnotationToggle,
+  AnnotationToggleGroup,
+  annotationToggleVariants,
+  useAnnotationSelection
+} from './annotations'
+export type {
+  AnnotationProviderProps,
+  AnnotationMarkProps,
+  AnnotationToggleProps,
+  AnnotationToggleGroupProps,
+  AnnotationEntity,
+  AnnotationCategory
+} from './annotations'
